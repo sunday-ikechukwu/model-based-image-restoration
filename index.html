@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=G-LLD9MYL6XV"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-LLD9MYL6XV');
+  </script>
+
+  <!-- Mathjax for correct rendering of math formular -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://jsdelivr.net"></script>
+  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/x-icon" href="https://github.com/sunday-ikechukwu/interactive-few-shot-robotic-sorting/blob/gh-pages/favicon.ico" />
+  <title>Classical Model-Based Image Restoration: Wiener–Hunt vs. Total Variation</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 20px 72px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 48px 24px 72px;
+    }
+
+    /* Header & Links */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.25;
+      margin: 0 0 12px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .authors {
+      font-size: 1.05rem;
+      margin: 0 0 4px;
+    }
+
+    .affiliation {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+
+    .links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+    }
+
+    .btn.secondary {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+    }
+
+    .btn.secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+     /* Hero & Figures */
+    .teaser {
+      margin: 28px 0 36px;
+      text-align: center;
+    }
+
+    .teaser img,
+    .figure-block img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .figure-block {
+      margin: 24px 0 28px;
+      text-align: center;
+    }
+    
+    .caption {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 8px;
+      text-align: left;
+    }
+
+    /* Sections */
+    section {
+      margin-top: 38px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      margin: 0 0 16px;
+      font-weight: 700;
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      margin-top: 28px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    /* Math Callout Box */
+    .math-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 14px 0 18px;
+      overflow-x: auto;
+    }
+    
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 18px 0 24px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+
+    <!-- HEADER -->
+    <header>
+      <h1>Classical Model-Based Image Restoration: Wiener–Hunt vs. Total Variation</h1>
+      <p class="authors"><strong>Sunday Ikechukwu</strong></p>
+      <p class="affiliation">Independent Research &amp; Development</p>
+      <div class="links">
+        <a class="btn" href="https://colab.research.google.com/drive/1JUScU4k7injTanOy7Aop87YkDu-hMuXY?usp=sharing" target="_blank" rel="noopener">Code (Project Google Colab Notebook)</a>
+        <a class="btn secondary" href="https://drive.google.com/drive/folders/1_1311pH3mU96qZNorV7_R2INvEMZUu0R?usp=sharing">Project Folder</a>
+        <a class="btn" href="https://github.com/cszn/FFDNet/tree/master/testsets/BSD68" target="_blank" rel="noopener">Dataset: BSD68</a>
+        <a class="btn secondary" href="#results">Results &amp; Discussion</a>
+      </div>
+    </header>
+
+    <!-- HERO VISUAL COMPARISON -->
+    <section class="teaser" id="hero-comparison">
+      <figure style="margin: 0;">
+        <img 
+          src="images/hero_test062_1x4.png" 
+          alt="Four-panel visual comparison on BSD68 test062 showing Original, Degraded, Wiener-Hunt restoration, and TV-FISTA restoration" 
+        />
+        <figcaption class="caption">
+          <strong>Visual Restoration Comparison:</strong> Side-by-side evaluation on BSD68 (<code>test062.png</code>) under circular Gaussian blur (\(\sigma_b = 3\)) and additive Gaussian noise (\(\sigma_n = 10\)). From left to right: ground-truth original, blurred and noisy observation, Wiener–Hunt \(L_2\) frequency restoration, and Total Variation \(L_1\) restoration via FISTA.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ABSTRACT -->
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>
+        Image deblurring in the presence of noise is an ill-posed inverse problem, where direct frequency-domain inversion can severely
+        amplify noise when the blur operator has near-zero frequency responses. This project implements
+        and evaluates two model-based restoration approaches on the <strong>BSD68</strong> grayscale
+        dataset: <strong>Wiener–Hunt filtering</strong>, which employs quadratic ($L_2$) regularization, 
+        and <strong>Total Variation (TV) deconvolution</strong>, which uses ($L_1$) gradient-based regularization 
+        optimized through the Fast Iterative Shrinkage-Thresholding Algorithm (FISTA). 
+        Across 68 natural images,TV-FISTA achieves higher average reconstruction quality 
+        than Wiener–Hunt, improving PSNR by <strong>0.35 dB</strong> and SSIM by <strong>0.0446</strong>. 
+        Additional sensitivity experiments on a systematically selected 10-image subset examine the 
+        effects of noise, blur and regularisation strength, revealing greater robustness of TV-FISTA under increasing noise. 
+        However, Wiener–Hunt demonstrates substantially greater computational
+        efficiency, achieving approximately <strong>150&times faster execution</strong> (0.015 s versus 2.21 s per image). 
+        These findings highlight the trade-off between reconstruction quality and 
+        computational efficiency in model-based image restoration
+      </p>
+    </section>
+
+    <!-- SYSTEM OVERVIEW -->
+    <section id="system-overview">
+    
+      <h2>System Overview & Mathematical Formulation</h2>
+    
+      <p>
+        Image degradation is modeled as circular convolution with a
+        Gaussian point spread function (PSF), followed by additive
+        white Gaussian noise:
+      </p>
+    
+      <div class="math-card">
+        $$\mathbf{y} = \mathbf{H}\mathbf{x} + \mathbf{n}$$
+      </div>
+    
+      <p>
+        Here, $\mathbf{x}$ is the original clean image,
+        $\mathbf{H}$ represents circular convolution with a normalized
+        Gaussian PSF, $\mathbf{n} \sim \mathcal{N}(0,\sigma_n^2)$
+        represents additive white Gaussian noise, and $\mathbf{y}$
+        is the observed degraded image.
+      </p>
+    
+      <ol>
+    
+        <li>
+          <strong>Direct Inverse Filtering:</strong>
+          In the Fourier domain, convolution becomes multiplication.
+          Direct inversion attempts to recover the original image by
+          dividing the observed spectrum by the blur response:
+    
+          <div class="math-card">
+            $$
+            \hat{X}(u,v)
+            =
+            \frac{Y(u,v)}{H(u,v)}
+            =
+            X(u,v)+\frac{N(u,v)}{H(u,v)}
+            $$
+          </div>
+    
+          When the blur response approaches zero, this division
+          can severely amplify noise, making reconstruction unstable.
+        </li>
+    
+        <li>
+          <strong>Wiener–Hunt Restoration:</strong>
+          Wiener–Hunt addresses this instability using quadratic
+          regularization, balancing agreement with the observed
+          image against excessive variations in the reconstruction:
+    
+          <div class="math-card">
+            $$
+            \hat{\mathbf{x}}
+            =
+            \arg\min_{\mathbf{x}}
+            \left(
+            \underbrace{
+              \|\mathbf{H}\mathbf{x}-\mathbf{y}\|_2^2
+            }_{\text{Data fidelity}}
+            +
+            \underbrace{
+              \lambda_w\|\mathbf{D}\mathbf{x}\|_2^2
+            }_{\text{Regularization}}
+            \right)
+            $$
+          </div>
+    
+          The objective is solved in the frequency domain using
+          a closed-form regularized inverse filter.
+        </li>
+    
+        <li>
+          <strong>Total Variation (TV) Deconvolution:</strong>
+          TV regularization encourages smooth image regions while
+          preserving significant edges by penalizing the magnitude
+          of image gradients:
+    
+          <div class="math-card">
+            $$
+            \hat{\mathbf{x}}
+            =
+            \arg\min_{\mathbf{x}}
+            \left(
+            \frac{1}{2}
+            \underbrace{
+              \|\mathbf{H}\mathbf{x}-\mathbf{y}\|_2^2
+            }_{\text{Data fidelity}}
+            +
+            \underbrace{
+              \lambda_{\mathrm{TV}}
+              \operatorname{TV}(\mathbf{x})
+            }_{\text{Regularization}}
+            \right)
+            $$
+          </div>
+    
+          The objective is approximately minimized using FISTA,
+          combining FFT-based forward and adjoint convolution
+          with Chambolle's TV proximal algorithm.
+        </li>
+    
+      </ol>
+    
+    </section>
+
+    <!-- RESULTS & DISCUSSION -->
+    <section id="results">
+    
+      <h2>Results &amp; Discussion</h2>
+    
+      <p>
+        Restoration performance was evaluated using Peak Signal-to-Noise
+        Ratio (PSNR), Structural Similarity Index (SSIM), and Signal-to-Noise
+        Ratio (SNR). All quantitative evaluations were performed on unclipped
+        floating-point reconstructions to avoid masking reconstruction errors
+        through intensity clipping.
+      </p>
+    
+      <!-- EXPERIMENT A -->
+      <h3>1. Experiment A: Full BSD68 Benchmark</h3>
+    
+      <p>
+        Both restoration methods were evaluated across all
+        <strong>68 BSD68 grayscale images</strong> under fixed Gaussian blur
+        ($\sigma_b = 3$) and additive Gaussian noise ($\sigma_n = 10$).
+        The experiment used initial, untuned hyperparameters:
+        $\lambda_w = 0.1$ for Wiener–Hunt and
+        $\lambda_{\mathrm{TV}} = 0.02$ with 30 FISTA iterations
+        for TV deconvolution.
+      </p>
+    
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>PSNR (dB)</th>
+              <th>SSIM</th>
+              <th>SNR (dB)</th>
+              <th>Avg. Runtime (s)</th>
+            </tr>
+          </thead>
+    
+          <tbody>
+            <tr>
+              <td>Degraded Observation</td>
+              <td>21.55 &plusmn; 2.26</td>
+              <td>0.3485 &plusmn; 0.0490</td>
+              <td>15.03 &plusmn; 2.79</td>
+              <td>&mdash;</td>
+            </tr>
+    
+            <tr>
+              <td>Wiener–Hunt Filtering</td>
+              <td>23.47 &plusmn; 2.68</td>
+              <td>0.5480 &plusmn; 0.0791</td>
+              <td>16.95 &plusmn; 3.10</td>
+              <td>0.0147</td>
+            </tr>
+    
+            <tr>
+              <td>TV-FISTA Deconvolution</td>
+              <td>23.82 &plusmn; 3.42</td>
+              <td>0.5926 &plusmn; 0.1450</td>
+              <td>17.30 &plusmn; 3.90</td>
+              <td>2.2052</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    
+      <p>
+        <strong>Reconstruction Quality and Computational Efficiency:</strong>
+        TV-FISTA achieves higher average reconstruction quality than
+        Wiener–Hunt, improving PSNR by <strong>0.35 dB</strong>,
+        SSIM by <strong>0.0446</strong>, and SNR by
+        <strong>0.35 dB</strong>. However, this improvement comes at
+        a substantial computational cost. Wiener–Hunt processes an image
+        approximately <strong>150 times faster</strong>, highlighting
+        a trade-off between reconstruction quality and computational
+        efficiency.
+      </p>
+    
+      <p>
+        <strong>Variation Across Images:</strong>
+        TV-FISTA exhibits greater variation in reconstruction quality
+        across the dataset, with a PSNR standard deviation of
+        3.42 dB compared with 2.68 dB for Wiener–Hunt.
+        This indicates that restoration performance varies across
+        images, motivating further examination of how image content
+        influences the results.
+      </p>
+    
+    
+      <!-- EXPERIMENT B -->
+      <h3>2. Experiment B: Noise Sensitivity</h3>
+    
+      <p>
+        To investigate robustness to increasing noise, both methods
+        were evaluated on a representative 10-image BSD68 subset
+        using fixed Gaussian blur ($\sigma_b = 3$) and noise levels
+        $\sigma_n \in \{5, 10, 15, 20, 25\}$.
+      </p>
+    
+      <figure>
+        <img
+          src="images/plot_exp_b_noise.png"
+          alt="PSNR and SSIM comparison of Wiener-Hunt and TV-FISTA across increasing Gaussian noise levels"
+          loading="lazy"
+          style="width:100%; height:auto;"
+        >
+    
+        <figcaption>
+          <strong>Figure 1.</strong>
+          Mean PSNR (left) and SSIM (right) across the
+          10-image BSD68 subset as Gaussian noise increases
+          from $\sigma_n = 5$ to $\sigma_n = 25$.
+        </figcaption>
+      </figure>
+    
+      <p>
+        At low noise levels ($\sigma_n = 5$), Wiener–Hunt achieves
+        slightly higher PSNR than TV-FISTA
+        (22.38 dB versus 21.97 dB).
+        However, as noise increases to $\sigma_n = 25$,
+        Wiener–Hunt's PSNR decreases by 2.22 dB,
+        compared with only 0.30 dB for TV-FISTA.
+      </p>
+    
+      <p>
+        These results suggest that <strong>TV-FISTA is more robust
+        to increasing Gaussian noise</strong> under the tested
+        experimental conditions, while Wiener–Hunt performs
+        slightly better when noise is relatively weak.
+      </p>
+    
+    
+      <!-- EXPERIMENT C -->
+      <h3>3. Experiment C: Blur Sensitivity</h3>
+    
+      <p>
+        The effect of increasing blur was investigated using
+        Gaussian blur strengths
+        $\sigma_b \in \{1, 2, 3, 4, 5\}$,
+        while keeping the noise level fixed at $\sigma_n = 10$.
+        Both methods were evaluated on the same 10-image subset.
+      </p>
+    
+      <figure>
+        <img
+          src="images/plot_exp_c_blur.png"
+          alt="PSNR and SSIM comparison of Wiener-Hunt and TV-FISTA across increasing Gaussian blur strengths"
+          loading="lazy"
+          style="width:100%; height:auto;"
+        >
+    
+        <figcaption>
+          <strong>Figure 2.</strong>
+          Mean PSNR (left) and SSIM (right) across the
+          10-image BSD68 subset as Gaussian blur strength
+          increases from $\sigma_b = 1$ to $\sigma_b = 5$.
+        </figcaption>
+      </figure>
+    
+      <p>
+        Both restoration methods experience a decline in
+        reconstruction quality as Gaussian blur becomes stronger.
+        Across the tested blur levels, PSNR decreases from
+        approximately 24.8 dB at $\sigma_b = 1$ to
+        approximately 20.9 dB at $\sigma_b = 5$.
+      </p>
+    
+      <p>
+        Stronger Gaussian blur suppresses more high-frequency
+        image information, making accurate reconstruction
+        increasingly difficult. Although regularization helps
+        control noise amplification, neither method can reliably
+        recover fine details that have been severely attenuated
+        by blur.
+      </p>
+    
+    
+      <!-- EXPERIMENT D -->
+      <h3>4. Experiment D: Regularization Parameter Sensitivity</h3>
+    
+      <p>
+        The influence of regularization strength was investigated
+        using the 10-image BSD68 subset under fixed degradation
+        conditions ($\sigma_b = 3$, $\sigma_n = 10$).
+        Each method was evaluated across a range of regularization
+        parameters.
+      </p>
+    
+      <!-- Replace the image path with your actual plot -->
+      <figure>
+        <img
+          src="images/plot_exp_d_parameters.png"
+          alt="Regularization parameter sensitivity for Wiener-Hunt and TV-FISTA"
+          loading="lazy"
+          style="width:100%; height:auto;"
+        >
+    
+        <figcaption>
+          <strong>Figure 3.</strong>
+          Regularization parameter sensitivity for Wiener–Hunt
+          balance $\lambda_w$ (left) and TV-FISTA regularization
+          weight $\lambda_{\mathrm{TV}}$ (right).
+        </figcaption>
+      </figure>
+    
+      <p>
+        <strong>Wiener–Hunt:</strong>
+        Among the tested balance values
+        $\lambda_w \in \{0.01, 0.1, 1.0, 10.0\}$,
+        the highest PSNR of <strong>22.02 dB</strong>
+        and SSIM of <strong>0.4718</strong>
+        were obtained at $\lambda_w = 0.1$.
+      </p>
+    
+      <p>
+        <strong>TV-FISTA:</strong>
+        Among the tested regularization weights
+        $\lambda_{\mathrm{TV}} \in \{0.005, 0.01, 0.02, 0.05\}$,
+        the highest PSNR of <strong>22.28 dB</strong>
+        and SSIM of <strong>0.4994</strong>
+        were obtained at $\lambda_{\mathrm{TV}} = 0.005$.
+      </p>
+    
+      <p>
+        Both methods are sensitive to regularization strength.
+        Insufficient regularization can allow noise amplification,
+        while excessive regularization suppresses useful image
+        details. These findings highlight the importance of
+        selecting appropriate regularization parameters for
+        each restoration method.
+      </p>
+    
+    
+      <!-- QUALITATIVE ANALYSIS -->
+      <h3>5. Qualitative Reconstruction Analysis</h3>
+    
+      <p>
+        Visual inspection of the restored images reveals
+        differences not fully captured by the quantitative metrics.
+        Although both methods improve the degraded observations,
+        fine textures and small structural details remain
+        difficult to recover.
+      </p>
+    
+      <p>
+        Wiener–Hunt produces comparatively sharper-looking
+        reconstructions but retains more visible noise,
+        whereas TV-FISTA suppresses noise more effectively
+        at the cost of smoother, sometimes cartoon-like textures.
+        These observations highlight the trade-off between
+        noise suppression and fine-detail preservation in
+        classical model-based restoration.
+      </p>
+    
+      <!-- ZOOMED RECONSTRUCTION COMPARISON -->
+      <!-- Replace the image path with your actual comparison image -->
+      <figure>
+        <img
+          src="images/hero_restoration_with_zoom.png"
+          alt="Original, degraded, Wiener-Hunt, and TV-FISTA restored images with magnified regions showing differences in fine-detail preservation"
+          loading="lazy"
+          style="width:100%; height:auto;"
+        >
+    
+        <figcaption>
+          <strong>Figure 4.</strong>
+          Reconstruction comparison using an additional BSD68 image.
+          The top row shows the original, degraded, Wiener–Hunt,
+          and TV-FISTA images, while the bottom row presents
+          magnified regions for closer inspection of fine details.
+          The comparison highlights residual noise in Wiener–Hunt
+          and texture smoothing in TV-FISTA.
+        </figcaption>
+      </figure>
+    
+    
+      <!-- LIMITATIONS -->
+      <h3>6. Limitations &amp; Future Work</h3>
+    
+      <ul>
+    
+        <li>
+          <strong>Limited Fine-Detail Recovery:</strong>
+          Although both methods improve reconstruction quality,
+          neither fully recovers the fine textures and small
+          structures visible in the original images.
+          Wiener–Hunt tends to retain more high-frequency variation,
+          including residual noise, while TV-FISTA produces smoother
+          reconstructions that may suppress genuine texture.
+          Future work could investigate learned image priors
+          and deep-learning-based restoration to improve
+          perceptual detail recovery, while evaluating the risk
+          of introducing plausible but inaccurate details.
+        </li>
+    
+        <li>
+          <strong>Known Blur Assumption:</strong>
+          The experiments assume that the Gaussian blur kernel
+          is known. Extending the framework to blind deconvolution
+          would allow the blur operator to be estimated alongside
+          the original image, making the approach more applicable
+          to real-world degradation.
+        </li>
+    
+        <li>
+          <strong>Boundary Conditions:</strong>
+          The current implementation uses circular convolution.
+          Investigating alternative boundary-handling strategies
+          could help reduce wrap-around artifacts and improve
+          applicability to real-world photographs.
+        </li>
+    
+      </ul>
+    
+    </section>
+
+    <footer>
+      Classical Model-Based Image Restoration: Wiener–Hunt vs. Total Variation &middot; Sunday Ikechukwu
+    </footer>
+
+  </main>
+</body>
+</html>
